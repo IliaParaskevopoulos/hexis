@@ -116,14 +116,7 @@
     $("d-give").textContent = s.give;
     $("d-get").textContent = s.get;
     $("d-steps").innerHTML = "";
-    $("d-download").href = "downloads/" + slug + ".zip";
-    $("d-download").setAttribute("download", slug + ".zip");
-    $("d-md").href = fileUrl(slug);
-    $("d-md").setAttribute("download", slug + "-SKILL.md");
-    $("d-try").href = CLAUDE_NEW + encodeURIComponent(
-      "Read this skill and follow its method for my task: " + absolute(fileUrl(slug)) +
-      "\n\nMy task: "
-    );
+    $("d-request").dataset.request = slug;
     $("d-body").innerHTML = "<p>Loading…</p>";
     window.scrollTo(0, 0);
     var done = function (txt) {
@@ -154,6 +147,77 @@
   }
 
   window.addEventListener("hashchange", route);
+
+
+  // ---------- Request a skill (email form) ----------
+  var FORM_URL = "https://formsubmit.co/ajax/iliasparask1@gmail.com";
+  function openRequest(which) {
+    var list = $("req-list");
+    list.innerHTML = skills.map(function (s) {
+      return '<label><input type="checkbox" name="skill" value="' + esc(s.slug) + '"' +
+        (which === "all" || which === s.slug ? " checked" : "") + "> " + esc(s.name) + "</label>";
+    }).join("");
+    $("req-all").checked = which === "all";
+    $("req-title").textContent = which === "all" ? "Get all skills" : "Get the skill";
+    $("req-msg").textContent = "";
+    $("req-form").hidden = false; $("req-done").hidden = true;
+    var d = $("req");
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    setTimeout(function () { $("req-email").focus(); }, 50);
+  }
+  function closeRequest() { var d = $("req"); if (d.close) d.close(); else d.removeAttribute("open"); }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-request]");
+    if (t) { e.preventDefault(); openRequest(t.dataset.request); return; }
+    if (e.target.closest("[data-close]")) closeRequest();
+    if (e.target === $("req")) closeRequest();
+  });
+  $("req-all").addEventListener("change", function () {
+    var on = this.checked;
+    $("req-list").querySelectorAll("input").forEach(function (i) { i.checked = on; });
+  });
+  $("req-list").addEventListener("change", function () {
+    var boxes = $("req-list").querySelectorAll("input");
+    $("req-all").checked = Array.prototype.every.call(boxes, function (i) { return i.checked; });
+  });
+  $("req-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("req-msg");
+    var email = $("req-email").value.trim();
+    var chosen = Array.prototype.filter.call($("req-list").querySelectorAll("input"), function (i) { return i.checked; })
+      .map(function (i) { var s = skills.filter(function (x) { return x.slug === i.value; })[0]; return s ? s.name : i.value; });
+    if (!chosen.length) { msg.textContent = "Pick at least one skill."; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please enter a valid email address."; $("req-email").focus(); return; }
+    if (!$("req-consent").checked) { msg.textContent = "Please tick the box so I can email you the skill."; return; }
+    if (document.querySelector(".req-hp").value) return;
+    var all = chosen.length === skills.length;
+    var send = $("req-send"); send.disabled = true; send.textContent = "Sending…"; msg.textContent = "";
+    fetch(FORM_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "Hexis skill request: " + (all ? "all skills" : chosen.join(", ")),
+        _template: "table",
+        _captcha: "false",
+        _autoresponse: "Thanks for your interest in Hexis. I've received your request for: " + (all ? "all skills" : chosen.join(", ")) + ". I'll email you the skill files and how to add them to Claude shortly. — Ilia Paraskevopoulos",
+        email: email,
+        name: $("req-name").value.trim(),
+        company: $("req-company").value.trim(),
+        skills: all ? "All skills (" + chosen.length + ")" : chosen.join(", "),
+        new_skill_updates: $("req-news").checked ? "Yes" : "No",
+        page: location.href
+      })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === "false") throw j; return j; }); })
+      .then(function () {
+        $("req-done-email").textContent = email;
+        $("req-form").hidden = true; $("req-done").hidden = false;
+        $("req-form").reset();
+      })
+      .catch(function () {
+        msg.innerHTML = 'Sorry, that didn’t go through. Please try again, or email <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.';
+      })
+      .then(function () { send.disabled = false; send.textContent = "Send me the skill"; });
+  });
 
   // ---------- Boot ----------
   fetch("skills.json", { cache: "no-cache" }).then(function (r) { return r.json(); })

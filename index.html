@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261125">
+<link rel="stylesheet" href="styles.css?v=20261201">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
 
   <div id="groups"></div>
 
-  <p class="all"><a class="text" href="downloads/hexis-all-skills.zip" download>Download all skills (.zip)</a></p>
+  <p class="all"><button type="button" class="text" data-request="all">Get all skills</button></p>
 
 
 
@@ -44,11 +44,10 @@
   </div>
   <ol id="d-steps" class="steps"></ol>
   <div class="actions">
-    <a id="d-try" class="primary" target="_blank" rel="noopener">Use it in Claude</a>
-    <a id="d-download" class="text" download>Download skill (.zip)</a>
-    <a id="d-md" class="text" download>SKILL.md only</a>
+    <button type="button" id="d-request" class="primary">Get this skill</button>
+    <button type="button" class="text" data-request="all">Get all skills</button>
   </div>
-  <p class="install">To add it to your Claude, upload the .zip where you manage skills in Claude’s settings.</p>
+  <p class="install">Leave your email and I’ll send you the skill, with how to add it to your Claude.</p>
   <details class="method">
     <summary>Read the full method</summary>
     <div id="d-body" class="md"></div>
@@ -56,6 +55,42 @@
 </article>
 
 
-<script src="app.js?v=20261125"></script>
+<dialog id="req" aria-labelledby="req-title">
+  <form id="req-form" novalidate>
+    <button type="button" class="req-x" aria-label="Close" data-close>×</button>
+    <h2 id="req-title">Get the skill</h2>
+    <p class="req-sub">Tell me where to send it. I’ll email you the skill and how to add it to Claude.</p>
+    <fieldset>
+      <legend>Skills</legend>
+      <label class="req-all"><input type="checkbox" id="req-all"> All skills</label>
+      <div id="req-list" class="req-list"></div>
+    </fieldset>
+    <label class="req-field">Email <span aria-hidden="true">*</span>
+      <input type="email" name="email" id="req-email" required autocomplete="email" placeholder="you@company.com">
+    </label>
+    <label class="req-field">Name <span class="opt">(optional)</span>
+      <input type="text" name="name" id="req-name" autocomplete="name">
+    </label>
+    <label class="req-field">Company or role <span class="opt">(optional)</span>
+      <input type="text" name="company" id="req-company" autocomplete="organization">
+    </label>
+    <label class="req-check"><input type="checkbox" id="req-consent" required> I agree that Ilia Paraskevopoulos may email me the skills I asked for. <span aria-hidden="true">*</span></label>
+    <label class="req-check"><input type="checkbox" id="req-news"> Also send me new skills when they’re added (optional).</label>
+    <input type="text" name="_honey" class="req-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="req-msg" class="req-msg" role="status" aria-live="polite"></p>
+    <div class="req-actions">
+      <button type="submit" class="primary" id="req-send">Send me the skill</button>
+      <button type="button" class="text" data-close>Cancel</button>
+    </div>
+    <p class="req-privacy">Your email is used only to send the skills you asked for (and new ones, if you ticked the box). It is never shared. Ask me any time to delete it.</p>
+  </form>
+  <div id="req-done" class="req-done" hidden>
+    <h2>Thank you</h2>
+    <p>Your request is in. I’ll email the skill to <b id="req-done-email"></b> soon.</p>
+    <button type="button" class="primary" data-close>Close</button>
+  </div>
+</dialog>
+
+<script src="app.js?v=20261201"></script>
 </body>
 </html>
