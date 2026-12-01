@@ -213,8 +213,15 @@
         $("req-form").hidden = true; $("req-done").hidden = false;
         $("req-form").reset();
       })
-      .catch(function () {
-        msg.innerHTML = 'Sorry, that didn’t go through. Please try again, or email <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.';
+      .catch(function (err) {
+        var why = err && err.message ? String(err.message) : "";
+        var fallback = ' You can also email <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.';
+        if (/activat/i.test(why)) {
+          msg.innerHTML = "This form is being set up and isn’t active yet. Please try again later." + fallback;
+        } else {
+          msg.innerHTML = "Sorry, that didn’t go through" + (why ? " (" + esc(why) + ")" : "") + ". Please try again." + fallback;
+        }
+        if (window.console) console.warn("Form service answered:", err);
       })
       .then(function () { send.disabled = false; send.textContent = "Send me the skill"; });
   });
