@@ -198,7 +198,6 @@
       _subject: "Hexis skill request: " + (all ? "all skills" : chosen.join(", ")),
       _template: "table",
       _captcha: "false",
-      _next: location.origin + location.pathname + "#request-sent",
       _autoresponse: "Thanks for your interest in Hexis. I've received your request for: " + (all ? "all skills" : chosen.join(", ")) + ". I'll email you the skill files and how to add them to Claude shortly. — Ilia Paraskevopoulos",
       email: email,
       name: $("req-name").value.trim(),
@@ -206,21 +205,28 @@
       skills: all ? "All skills (" + chosen.length + ")" : chosen.join(", "),
       new_skill_updates: $("req-news").checked ? "Yes" : "No"
     };
-    try { sessionStorage.setItem("hexis-req-email", email); } catch (x) {}
+    // Send in the background through a hidden frame, so the visitor never waits
+    // for FormSubmit's (slow) servers. The thank-you shows straight away.
+    var frame = $("req-frame");
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.id = "req-frame"; frame.name = "req-frame"; frame.title = "Request sender";
+      frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
+      frame.style.cssText = "position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0";
+      document.body.appendChild(frame);
+    }
     var f = document.createElement("form");
-    f.method = "POST"; f.action = FORM_URL; f.style.display = "none";
+    f.method = "POST"; f.action = FORM_URL; f.target = "req-frame"; f.style.display = "none";
     Object.keys(fields).forEach(function (k) {
       var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; f.appendChild(i);
     });
     document.body.appendChild(f);
     f.submit();
-    // If the page hasn't moved on after 12 seconds, don't leave the visitor stuck.
-    setTimeout(function () {
-      send.disabled = false; send.textContent = "Send me the skill";
-      msg.innerHTML = 'This is taking long. Please try again, or email <a href="mailto:iliasparask1@gmail.com?subject=' +
-        encodeURIComponent("Hexis skill request: " + fields.skills) + "&body=" + encodeURIComponent("Please send me: " + fields.skills + "\nMy email: " + email) +
-        '">iliasparask1@gmail.com</a>.';
-    }, 12000);
+    setTimeout(function () { f.remove(); }, 1000);
+    $("req-done-email").textContent = email;
+    $("req-form").hidden = true; $("req-done").hidden = false;
+    $("req-form").reset();
+    send.disabled = false; send.textContent = "Send me the skill";
   });
 
   function showSent() {
