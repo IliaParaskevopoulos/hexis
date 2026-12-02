@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201">
+<link rel="stylesheet" href="styles.css?v=20261202">
 </head>
 <body>
 
@@ -86,11 +86,12 @@
   </form>
   <div id="req-done" class="req-done" hidden>
     <h2>Thank you</h2>
-    <p>Your request is in. I’ll email the skill to <b id="req-done-email"></b> soon. If nothing arrives within a day, write to <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.</p>
+    <p id="req-status" class="req-status" role="status" aria-live="polite"><span class="req-spin" aria-hidden="true"></span>Sending your request. Please wait 5–20 seconds and keep this page open; your request will arrive.</p>
+    <p>I’ll email the skill to <b id="req-done-email"></b> soon. If nothing arrives within a day, write to <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.</p>
     <button type="button" class="primary" data-close>Close</button>
   </div>
 </dialog>
 
-<script src="app.js?v=20261202b"></script>
+<script src="app.js?v=20261202c"></script>
 </body>
 </html>

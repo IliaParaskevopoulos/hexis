@@ -147,3 +147,9 @@ dialog#req::backdrop { background: rgba(31,26,30,.45); }
 button.primary { cursor: pointer; }
 button.primary:disabled { opacity: .6; cursor: default; }
 @media (max-width: 520px) { .req-list { grid-template-columns: 1fr; } }
+
+.req-status { display: flex; gap: 10px; align-items: flex-start; background: #f4eef3; padding: 10px 12px; font-size: 14px; }
+.req-status.ok { background: #e5f0ea; color: #2f6b4f; font-weight: 600; }
+.req-spin { flex: none; width: 14px; height: 14px; margin-top: 3px; border: 2px solid #c9a5c1; border-top-color: var(--purple); border-radius: 50%; animation: reqspin .8s linear infinite; }
+@keyframes reqspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .req-spin { animation: none; } }

@@ -221,8 +221,21 @@
       var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; f.appendChild(i);
     });
     document.body.appendChild(f);
+    var status = $("req-status");
+    status.classList.remove("ok");
+    status.innerHTML = '<span class="req-spin" aria-hidden="true"></span>Sending your request. Please wait 5–20 seconds and keep this page open; your request will arrive.';
+    var settled = false;
+    frame.onload = function () {
+      if (settled) return; settled = true;
+      status.classList.add("ok");
+      status.textContent = "Your request has been sent. You can close this window.";
+    };
     f.submit();
     setTimeout(function () { f.remove(); }, 1000);
+    setTimeout(function () {
+      if (settled) return; settled = true;
+      status.textContent = "Still sending. Keep this page open a little longer, or email me directly using the link below.";
+    }, 30000);
     $("req-done-email").textContent = email;
     $("req-form").hidden = true; $("req-done").hidden = false;
     $("req-form").reset();
