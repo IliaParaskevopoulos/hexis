@@ -150,7 +150,7 @@
 
 
   // ---------- Request a skill (email form) ----------
-  var FORM_URL = "https://formsubmit.co/ajax/iliasparask1@gmail.com";
+  var FORM_URL = "https://formsubmit.co/iliasparask1@gmail.com";
   function openRequest(which) {
     var list = $("req-list");
     list.innerHTML = skills.map(function (s) {
@@ -192,43 +192,48 @@
     if (document.querySelector(".req-hp").value) return;
     var all = chosen.length === skills.length;
     var send = $("req-send"); send.disabled = true; send.textContent = "Sending…"; msg.textContent = "";
-    fetch(FORM_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        _subject: "Hexis skill request: " + (all ? "all skills" : chosen.join(", ")),
-        _template: "table",
-        _captcha: "false",
-        _autoresponse: "Thanks for your interest in Hexis. I've received your request for: " + (all ? "all skills" : chosen.join(", ")) + ". I'll email you the skill files and how to add them to Claude shortly. — Ilia Paraskevopoulos",
-        email: email,
-        name: $("req-name").value.trim(),
-        company: $("req-company").value.trim(),
-        skills: all ? "All skills (" + chosen.length + ")" : chosen.join(", "),
-        new_skill_updates: $("req-news").checked ? "Yes" : "No",
-        page: location.href
-      })
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === "false") throw j; return j; }); })
-      .then(function () {
-        $("req-done-email").textContent = email;
-        $("req-form").hidden = true; $("req-done").hidden = false;
-        $("req-form").reset();
-      })
-      .catch(function (err) {
-        var why = err && err.message ? String(err.message) : "";
-        var fallback = ' You can also email <a href="mailto:iliasparask1@gmail.com?subject=Hexis%20skill%20request">iliasparask1@gmail.com</a>.';
-        if (/activat/i.test(why)) {
-          msg.innerHTML = "This form is being set up and isn’t active yet. Please try again later." + fallback;
-        } else {
-          msg.innerHTML = "Sorry, that didn’t go through" + (why ? " (" + esc(why) + ")" : "") + ". Please try again." + fallback;
-        }
-        if (window.console) console.warn("Form service answered:", err);
-      })
-      .then(function () { send.disabled = false; send.textContent = "Send me the skill"; });
+    // Classic form POST: the most reliable FormSubmit method. FormSubmit then
+    // sends the visitor back to Hexis (#request-sent), where the thank-you shows.
+    var fields = {
+      _subject: "Hexis skill request: " + (all ? "all skills" : chosen.join(", ")),
+      _template: "table",
+      _captcha: "false",
+      _next: location.origin + location.pathname + "#request-sent",
+      _autoresponse: "Thanks for your interest in Hexis. I've received your request for: " + (all ? "all skills" : chosen.join(", ")) + ". I'll email you the skill files and how to add them to Claude shortly. — Ilia Paraskevopoulos",
+      email: email,
+      name: $("req-name").value.trim(),
+      company: $("req-company").value.trim(),
+      skills: all ? "All skills (" + chosen.length + ")" : chosen.join(", "),
+      new_skill_updates: $("req-news").checked ? "Yes" : "No"
+    };
+    try { sessionStorage.setItem("hexis-req-email", email); } catch (x) {}
+    var f = document.createElement("form");
+    f.method = "POST"; f.action = FORM_URL; f.style.display = "none";
+    Object.keys(fields).forEach(function (k) {
+      var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; f.appendChild(i);
+    });
+    document.body.appendChild(f);
+    f.submit();
+    // If the page hasn't moved on after 12 seconds, don't leave the visitor stuck.
+    setTimeout(function () {
+      send.disabled = false; send.textContent = "Send me the skill";
+      msg.innerHTML = 'This is taking long. Please try again, or email <a href="mailto:iliasparask1@gmail.com?subject=' +
+        encodeURIComponent("Hexis skill request: " + fields.skills) + "&body=" + encodeURIComponent("Please send me: " + fields.skills + "\nMy email: " + email) +
+        '">iliasparask1@gmail.com</a>.';
+    }, 12000);
   });
+
+  function showSent() {
+    var em = ""; try { em = sessionStorage.getItem("hexis-req-email") || ""; } catch (x) {}
+    $("req-done-email").textContent = em || "your inbox";
+    $("req-form").hidden = true; $("req-done").hidden = false;
+    var d = $("req"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    history.replaceState(null, "", location.pathname);
+  }
 
   // ---------- Boot ----------
   fetch("skills.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
-    .then(function (data) { skills = data; renderList(); route(); })
+    .then(function (data) { skills = data; renderList(); route(); if (location.hash === "#request-sent") showSent(); })
     .catch(function () {
       $("list").innerHTML = '<li class="empty">The library could not load. If you opened this file from your computer, run <code>python3 -m http.server</code> in this folder and open http://localhost:8000.</li>';
     });

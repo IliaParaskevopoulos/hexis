@@ -60,4 +60,4 @@ When you change app.js or styles.css, bump the `?v=` number in index.html so bro
 
 ## Skill requests
 
-The "Get this skill" and "Get all skills" buttons open an email form. Requests are sent with FormSubmit (formsubmit.co) to the address in `FORM_URL` in app.js, and the visitor gets an automatic confirmation. After activating FormSubmit, you can replace the email in `FORM_URL` with the random code from the activation email so your address is not in the page source.
+The "Get this skill" and "Get all skills" buttons open an email form. Requests are sent with FormSubmit (formsubmit.co, classic form post) to the address in `FORM_URL` in app.js; FormSubmit then returns the visitor to `#request-sent`, and the visitor gets an automatic confirmation. After activating FormSubmit, you can replace the email in `FORM_URL` with the random code from the activation email so your address is not in the page source.
