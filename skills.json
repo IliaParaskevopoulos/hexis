@@ -96,6 +96,18 @@
     "get": "Posts and ads, every size"
   },
   {
+    "slug": "content-templates",
+    "name": "Content templates",
+    "line": "A reusable library of fill-in templates for LinkedIn posts, carousels, newsletters, flyers, emails, case studies and press releases.",
+    "use": "A team needs to publish on-brand content every week without starting from a blank page.",
+    "gets": "Template cards with fill-in fields and length limits, layout wireframes for visual formats, a worked example in the brand's voice and a checklist for each.",
+    "origin": "Built on current LinkedIn practice (hook before the 'see more' cut, document carousels), print and email rules.",
+    "added": "2026",
+    "group": "Content and design",
+    "give": "A brand and the formats you need",
+    "get": "A template library your team can reuse"
+  },
+  {
     "slug": "brochure-maker",
     "name": "Brochure maker",
     "line": "Brochures that look made for one client by a good agency, not pulled from a template.",
