@@ -147,6 +147,10 @@
     $("d-get").textContent = s.get;
     $("d-steps").innerHTML = "";
     $("d-zip").setAttribute("href", "downloads/" + slug + ".zip");
+    var skillUrl = new URL(fileUrl(slug), location.href).href;
+    var prompt = "Use the Hexis skill \"" + s.name + "\". Read the instructions at " + skillUrl +
+      " and follow them step by step for my request.\n\nMy input (" + s.give + "): ";
+    $("d-claude").setAttribute("href", "https://claude.ai/new?q=" + encodeURIComponent(prompt));
     $("d-md").setAttribute("href", fileUrl(slug));
     $("d-body").innerHTML = "<p>Loading…</p>";
     window.scrollTo(0, 0);
